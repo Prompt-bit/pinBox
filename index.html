@@ -1,0 +1,68 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>PinBox — News in a Box</title>
+<link rel="icon" href="favicon.svg" type="image/svg">
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+
+<div class="mobile-lock">
+  <div class="lock-content">
+    <h1>📱 PinBox is Mobile Only</h1>
+    <p>Please open this site on your phone.</p>
+  </div>
+</div>
+
+<header class="header">📰 PinBox</header>
+
+<main class="feed">
+  <p>Loading news...</p>
+</main>
+
+<script>
+async function loadNews() {
+  const apiKey = "pub_5dff14458ffd4f5f8833199b60d8a46c"; // put your key here
+  const url = `https://newsdata.io/api/1/news?apikey=${apiKey}&language=en&category=technology`;
+
+  const feed = document.querySelector(".feed");
+  feed.innerHTML = "<p>Loading news...</p>";
+
+  try {
+    const res = await fetch(url);
+    const data = await res.json();
+
+    if (!data.results || data.results.length === 0) {
+      feed.innerHTML = "<p>No news found 😕</p>";
+      return;
+    }
+
+    feed.innerHTML = "";
+
+    data.results.slice(0, 10).forEach(article => {
+      const card = document.createElement("div");
+      card.className = "card";
+
+      card.innerHTML = `
+        <h2>${article.title}</h2>
+        <p>${article.description || ""}</p>
+      `;
+
+      feed.appendChild(card);
+    });
+
+  } catch (err) {
+    console.error(err);
+    feed.innerHTML = "<p>Error loading news 😢</p>";
+  }
+}
+
+loadNews();
+</script>
+
+
+
+</body>
+</html>
